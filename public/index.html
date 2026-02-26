@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planificateur d'Itinéraires Inde</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 20px;
+            padding-right: 40px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .result h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .day {
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+
+        .day h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .day p {
+            color: #555;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .error {
+            background: #fee;
+            border-left: 4px solid #c33;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            color: #c33;
+            display: none;
+        }
+
+        .success-message {
+            background: #efe;
+            border-left: 4px solid #3c3;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            color: #3c3;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🇮🇳 Planificateur d'Itinéraires</h1>
+        <p class="subtitle">Générez votre itinéraire personnalisé en Inde</p>
+
+        <form id="itineraryForm">
+            <div class="form-group">
+                <label for="cities">Villes en Inde</label>
+                <input type="text" id="cities" name="cities" placeholder="Ex: Delhi, Agra, Jaipur" required>
+            </div>
+
+            <div class="form-group">
+                <label for="duration">Durée (jours)</label>
+                <input type="number" id="duration" name="duration" min="1" max="30" placeholder="Ex: 7" required>
+            </div>
+
+            <div class="form-group">
+                <label for="style">Style de voyage</label>
+                <select id="style" name="style" required>
+                    <option value="">-- Sélectionnez un style --</option>
+                    <option value="culture">🏛️ Culture</option>
+                    <option value="nature">🌿 Nature</option>
+                    <option value="food">🍛 Gastronomie</option>
+                </select>
+            </div>
+
+            <button type="submit">Générer l'itinéraire</button>
+        </form>
+
+        <div class="success-message" id="successMessage"></div>
+        <div class="error" id="error"></div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Génération de votre itinéraire...</p>
+        </div>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('itineraryForm');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const error = document.getElementById('error');
+        const successMessage = document.getElementById('successMessage');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const cities = document.getElementById('cities').value;
+            const duration = document.getElementById('duration').value;
+            const style = document.getElementById('style').value;
+
+            // Clear previous messages
+            error.style.display = 'none';
+            successMessage.style.display = 'none';
+            result.innerHTML = '';
+
+            // Show loading
+            loading.style.display = 'block';
+
+            try {
+                const response = await fetch('/api/itinerary', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ cities, duration, style })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Erreur lors de la génération');
+                }
+
+                displayItinerary(data.itinerary);
+                successMessage.textContent = '✅ Itinéraire généré avec succès!';
+                successMessage.style.display = 'block';
+
+            } catch (err) {
+                error.textContent = '❌ Erreur: ' + err.message;
+                error.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+            }
+        });
+
+        function displayItinerary(itinerary) {
+            let html = '<h2>Votre Itinéraire</h2>';
+
+            if (Array.isArray(itinerary)) {
+                itinerary.forEach((day, index) => {
+                    html += `
+                        <div class="day">
+                            <h3>Jour ${index + 1}</h3>
+                            <pre>${day.description || (typeof day === "string" ? day : JSON.stringify(day, null, 2))}</pre>
+                        </div>
+                    `;
+                });
+            } else if (typeof itinerary === 'object') {
+                Object.keys(itinerary).forEach(key => {
+                    html += `
+                        <div class="day">
+                            <h3>${key}</h3>
+                            <p>${itinerary[key]}</p>
+                        </div>
+                    `;
+                });
+            } else {
+                html += `<div class="day"><p>${itinerary}</p></div>`;
+            }
+
+            result.innerHTML = html;
+            result.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
